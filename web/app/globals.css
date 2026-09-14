@@ -1,0 +1,1363 @@
+/* Base do documento e componentes do painel.
+   Nenhum hex aqui: tudo vem de tokens.css. A estrutura segue
+   docs/design-system.md, seção "Painel web". */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: var(--text-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link {
+  color: var(--brand-accent);
+  font-weight: 600;
+}
+.link:hover {
+  text-decoration: underline;
+}
+
+.carregando {
+  padding: var(--space-8);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+/* ---------------------------------------------------------------- tipografia */
+.titulo {
+  font: var(--text-title);
+  letter-spacing: var(--tracking-title);
+  color: var(--text-strong);
+  margin: 0;
+}
+
+.rotulo {
+  font: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.caption {
+  font: var(--text-caption);
+  color: var(--text-muted);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Número tabular: a mesma família da interface, com todo algarismo da mesma
+   largura, para a coluna alinhar sem o desenho de máquina de escrever.
+   `.num` é o único lugar que liga isso — ver docs/design-system.md. */
+.num,
+.valor,
+.metric,
+.display,
+.valor-editavel,
+.tabela .num,
+.contador .valor {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  /* slashed-zero e lining seriam ruído aqui: o que se quer é largura igual. */
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Todo valor monetário é 600 — inclusive dentro de texto de interface. */
+.valor {
+  font-weight: 600;
+}
+.valor.entrada {
+  color: var(--success);
+}
+.valor.saida {
+  color: var(--danger);
+}
+
+.metric {
+  font: var(--text-metric);
+  letter-spacing: var(--tracking-display);
+  color: var(--text-strong);
+}
+/* Variação usa cor semântica — nunca herda a marca. */
+.tom-positivo {
+  color: var(--success);
+}
+.tom-negativo {
+  color: var(--danger);
+}
+
+/* ------------------------------------------------------------------ estrutura */
+.painel {
+  display: flex;
+  /* Altura travada em 100vh, não `min-height`: com `min-height` o `.painel` cresce
+     além da tela conforme o conteúdo, e quem rola é a página inteira — arrastando a
+     lateral junto. Travada em 100vh, só `.conteudo` estoura a altura e só ele rola
+     (`overflow-y: auto` abaixo); a lateral fica no lugar. */
+  height: 100vh;
+}
+
+.conteudo {
+  flex-grow: 1;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--bg);
+}
+
+.container {
+  max-width: var(--w-conteudo);
+  margin: 0 auto;
+  padding: var(--space-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.titulo-pagina {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+.titulo-pagina h1 {
+  font: var(--text-title);
+  letter-spacing: var(--tracking-title);
+  color: var(--text-strong);
+  margin: 0;
+}
+
+/* -------------------------------------------------------------------- lateral */
+.lateral {
+  width: var(--w-sidebar);
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-5) var(--space-4);
+  gap: var(--space-5);
+  /* Se a lista de módulos algum dia não couber na altura da tela (empresa com muitos
+     módulos, janela baixa), rola só a lateral — nunca deixa o rodapé (troca de
+     empresa, sair) inacessível atrás da borda. */
+  overflow-y: auto;
+}
+
+.lateral-marca {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-2);
+}
+
+.marca-quadro {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: var(--brand-accent);
+}
+.marca-iniciais {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand-on-accent);
+}
+
+.lateral-nome {
+  font: var(--text-subtitle);
+  color: var(--text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lateral-itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-grow: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--h-nav-item);
+  min-height: var(--h-nav-item);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  font: var(--text-body);
+  background: none;
+  border: none;
+  width: 100%;
+  text-align: left;
+}
+.nav-item:hover {
+  background: var(--divider);
+}
+/* Único lugar onde --brand-accent-soft é fundo de área: é para isto que ele existe. */
+.nav-item.ativo {
+  background: var(--brand-accent-soft);
+  color: var(--brand-accent);
+  font-weight: 600;
+}
+
+.lateral-rodape {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border-top: 1px solid var(--divider);
+  padding-top: var(--space-4);
+}
+
+.troca-empresa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+}
+
+/* ------------------------------------------------------------------ superfícies */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 15px 16px;
+  /* Borda, não elevação: o sistema não empilha sombra com borda. */
+}
+/* Cartão clicável (Indicador com `href`, ou onClick): mesmo desenho, só avisa
+   que reage. Cor de fundo no hover, não sombra — não empilha com a borda. */
+.card.card-link {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.1s ease, background 0.1s ease;
+}
+.card.card-link:hover {
+  border-color: var(--border-strong);
+  background: var(--divider);
+}
+
+.grade-indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-4);
+}
+
+.grade-dupla {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.grade-cores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+/* --------------------------------------------------------------------- tabela */
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tabela th {
+  text-align: left;
+  font: var(--text-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.tabela td {
+  font: var(--text-cell);
+  color: var(--text-strong);
+  /* Padding lateral é obrigatório: sem ele colunas vizinhas encostam e a data
+     gruda no valor ("05/09/2026R$ 1.250,00"). */
+  padding: var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--divider);
+  height: var(--h-linha);
+  vertical-align: middle;
+}
+/* A primeira e a última coluna encostam na borda do card, não no padding dele. */
+.tabela th:first-child,
+.tabela td:first-child {
+  padding-left: 0;
+}
+.tabela th:last-child,
+.tabela td:last-child {
+  padding-right: 0;
+}
+.tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+.tabela tbody tr:hover td {
+  background: var(--divider);
+}
+.tabela .num {
+  text-align: right;
+  font-weight: 600;
+  /* Número nunca quebra linha: "R$ 1.250," numa linha e "00" na outra não é número. */
+  white-space: nowrap;
+}
+/* Data é coluna estreita e de largura previsível — não deve roubar espaço da
+   descrição nem quebrar no meio. */
+.tabela .caption {
+  white-space: nowrap;
+}
+
+/* ---------------------------------------------------------------- controles */
+.botao {
+  height: var(--h-button);
+  border-radius: var(--radius-button);
+  border: none;
+  font: var(--text-subtitle);
+  padding: 0 var(--space-6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.botao.primario {
+  background: var(--brand-accent);
+  color: var(--brand-on-accent);
+}
+.botao.secundario {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.botao.confirmar {
+  background: var(--success);
+  color: var(--surface);
+}
+.botao.desabilitado {
+  background: var(--divider);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+.campo-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+
+.campo {
+  height: var(--h-field);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0 14px;
+  font: var(--text-body);
+  color: var(--text-strong);
+  width: 100%;
+}
+.campo::placeholder {
+  color: var(--text-faint);
+}
+.campo:focus {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: -1px;
+}
+
+/* Campo de senha com o olho de mostrar/ocultar. */
+.campo-com-acao {
+  position: relative;
+}
+.campo-com-acao .campo {
+  /* Espaço pro botão não cobrir os últimos caracteres digitados. */
+  padding-right: 42px;
+}
+.campo-acao {
+  position: absolute;
+  top: 0;
+  right: 0;
+  height: 100%;
+  width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  color: var(--text-faint);
+  cursor: pointer;
+}
+.campo-acao:hover {
+  color: var(--text-muted);
+}
+
+.campo-cor {
+  height: var(--h-field);
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  padding: var(--space-1);
+}
+
+.chip {
+  height: var(--h-chip);
+  border-radius: var(--radius-pill);
+  padding: 0 15px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.chip.selecionado {
+  background: var(--text-strong);
+  color: var(--surface);
+  border-color: var(--text-strong);
+}
+
+.abas {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.badge {
+  display: inline-block;
+  vertical-align: middle;
+  white-space: nowrap;
+  font-size: 9px;
+  font-weight: 600;
+  border-radius: 4px;
+  padding: 4px 7px;
+  margin-left: var(--space-2);
+  vertical-align: middle;
+}
+.badge.recorrente {
+  color: var(--warning-ink);
+  background: var(--warning-soft);
+}
+.badge.pago {
+  color: var(--success);
+  background: var(--success-soft);
+}
+.badge.vencido {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* Interruptor 46×27, pino 21×21 — como no design system. */
+.interruptor {
+  width: 46px;
+  height: 27px;
+  min-height: 27px;
+  border-radius: var(--radius-pill);
+  padding: 3px;
+  border: none;
+  background: var(--border-strong);
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+.interruptor.ligado {
+  background: var(--success);
+  justify-content: flex-end;
+}
+.interruptor:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.interruptor .pino {
+  width: 21px;
+  height: 21px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  display: block;
+}
+
+.lista-modulos {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+}
+.lista-modulos li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--divider);
+  min-height: var(--h-linha);
+}
+.lista-modulos li:last-child {
+  border-bottom: none;
+}
+
+/* --------------------------------------------------------------------- gráfico */
+.grafico {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.grafico-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.grafico-nome {
+  font: var(--text-body);
+  color: var(--text-strong);
+}
+.grafico-trilho {
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--divider);
+  margin: var(--space-1) 0;
+  overflow: hidden;
+}
+.grafico-barra {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  /* A cor vem da categoria, definida pelo cliente: é dado, não paleta. */
+}
+
+/* ---------------------------------------------------------------------- kanban */
+.kanban {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.kanban-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.kanban-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.kanban-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.kanban-itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.kanban .botao {
+  height: var(--h-chip);
+  font-size: 12px;
+  padding: 0 var(--space-4);
+}
+
+/* --------------------------------------------------------------- estados/avisos */
+.vazio {
+  padding: var(--space-8);
+  text-align: center;
+  color: var(--text-muted);
+}
+.vazio p {
+  margin: 0 0 var(--space-4);
+}
+
+.aviso {
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-card);
+  font: var(--text-body);
+}
+.aviso.erro {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+.aviso.info {
+  color: var(--success);
+  background: var(--success-soft);
+}
+
+.filtro-periodo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.filtro-periodo .campo {
+  width: auto;
+}
+
+.previa-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--brand-accent);
+  color: var(--brand-on-accent);
+  padding: 16px 18px;
+  border-radius: var(--radius-card);
+  margin-bottom: var(--space-4);
+}
+.previa-cabecalho .marca-quadro {
+  background: rgba(255, 255, 255, 0.24);
+}
+.previa-nome {
+  font: var(--text-subtitle);
+}
+
+/* ------------------------------------------------------------------- login */
+.login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+}
+.login-card {
+  width: 100%;
+  max-width: 360px;
+  padding: var(--space-7);
+}
+.login-card .caption {
+  display: block;
+  margin: var(--space-2) 0 var(--space-6);
+}
+
+/* ------------------------------------------------------- responsivo do painel */
+/* Abaixo do ponto de quebra a lateral vira barra inferior, como a tab bar do mobile. */
+@media (max-width: 900px) {
+  .painel {
+    flex-direction: column;
+  }
+  .lateral {
+    width: 100%;
+    order: 2;
+    position: sticky;
+    bottom: 0;
+    flex-direction: row;
+    align-items: center;
+    border-right: none;
+    border-top: 1px solid var(--divider);
+    padding: var(--space-3) var(--space-4);
+    overflow-x: auto;
+  }
+  .lateral-marca,
+  .lateral-rodape {
+    display: none;
+  }
+  .lateral-itens {
+    flex-direction: row;
+    gap: var(--space-2);
+  }
+  .nav-item span {
+    display: none;
+  }
+  .nav-item {
+    width: auto;
+    min-width: var(--h-chip);
+    justify-content: center;
+  }
+  .container {
+    padding: var(--space-5);
+  }
+}
+
+/* Alvo de toque nunca abaixo de 44px — exceto onde o desenho pede menor e a área
+   de toque é garantida pelo pai (interruptor, item de navegação de 40px na lateral). */
+button,
+[role='button'] {
+  font-family: var(--font-ui);
+  cursor: pointer;
+  min-height: var(--h-chip);
+}
+.nav-item,
+.interruptor {
+  min-height: unset;
+}
+
+/* Área rolável com barra oculta, conforme a anatomia do design system. */
+.rolavel {
+  flex-grow: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.rolavel::-webkit-scrollbar {
+  display: none;
+}
+
+/* Botão de cobrar ocupava a largura toda via `style={{width:'100%'}}` inline —
+   inline vence qualquer regra de CSS, então o corte de tela não conseguiria
+   encolhê-lo de volta a `auto` no desktop. Movido pra cá de propósito. */
+.mob-rodape .botao {
+  width: 100%;
+}
+
+/* ==========================================================================
+   Tela de venda — anatomia mobile do design system (header, área rolável,
+   rodapé de ação). Numa tela grande, centraliza com a largura de um celular.
+   ========================================================================== */
+
+.tela-mobile {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  max-width: 430px;
+  margin: 0 auto;
+  background: var(--bg);
+  border-left: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  position: relative;
+  /* Cria um bloco de conteúdo para os filhos `position: fixed` (Scanner, a folha
+     de Pagamento — ambos usam `.overlay`, `position: fixed; inset: 0`). Sem isto,
+     "fixed" ignora esta moldura e se ancora na janela inteira: numa tela larga o
+     scanner e o pagamento apareciam centralizados no monitor, não na moldura de
+     celular — longe do resto da tela, como se tivessem quebrado. */
+  transform: translateZ(0);
+}
+
+/* A venda é feita em pé, no celular, no balcão — só que também é aberta do
+   dashboard, num computador, por quem está vendendo dali mesmo (loja com caixa
+   fixo, atendimento por telefone). Nesse caso a moldura de celular flutuando no
+   meio de um monitor largo não faz sentido nenhum: sobra tela cinza em volta e a
+   pessoa não está seguindo o hábito de "uma mão, em pé" que a moldura assume.
+   Acima de --bp-painel a tela usa a largura toda, com catálogo e carrinho lado a
+   lado — e o mobile continua exatamente como era, sem nenhuma mudança abaixo do
+   corte. */
+@media (min-width: 900px) {
+  .tela-mobile {
+    max-width: none;
+    margin: 0;
+    border-left: none;
+    border-right: none;
+  }
+  .mob-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-5) var(--space-7);
+  }
+  .mob-header-topo {
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+  .campo-header {
+    flex-grow: 1;
+    max-width: 520px;
+  }
+  .mob-rolavel {
+    padding: var(--space-6) var(--space-7);
+  }
+  .venda-colunas {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-5);
+  }
+  .venda-catalogo {
+    flex: 1;
+    min-width: 0;
+    order: 1;
+  }
+  .venda-carrinho {
+    flex: 0 0 380px;
+    order: 2;
+    /* Sempre visível nesta largura — ver o comentário na regra de escrita
+       condicional em venda/page.tsx: aparecer/sumir empurraria o catálogo de
+       lugar a cada primeiro item adicionado. */
+    display: block;
+  }
+  .mob-rodape {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-6);
+    padding: var(--space-4) var(--space-7);
+  }
+  .mob-total {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+  }
+  .mob-rodape .botao {
+    width: auto;
+    min-width: 240px;
+  }
+}
+/* Abaixo do corte: painel vazio do carrinho só ocupa espaço no mobile se tiver
+   item — a moldura de celular não tem sobra pra um cartão vazio. */
+@media (max-width: 899px) {
+  .venda-carrinho-vazio {
+    display: none;
+  }
+}
+
+/* 1 — header: fundo da marca, porque esta tela pertence à empresa */
+.mob-header {
+  flex-shrink: 0;
+  background: var(--brand-accent);
+  color: var(--brand-on-accent);
+  padding: 22px 20px 18px;
+}
+.mob-header-topo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.mob-titulo {
+  font: var(--text-title);
+  letter-spacing: var(--tracking-title);
+}
+.voltar {
+  font-size: 20px;
+  line-height: 1;
+  color: var(--brand-on-accent);
+  min-width: var(--h-chip);
+  min-height: var(--h-chip);
+  display: flex;
+  align-items: center;
+}
+
+/* Campo dentro de header colorido inverte: fundo translúcido, sem borda. */
+.campo-header {
+  display: flex;
+  gap: var(--space-2);
+}
+.campo-invertido {
+  flex-grow: 1;
+  height: var(--h-field);
+  border-radius: var(--radius-control);
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--brand-on-accent);
+  padding: 0 14px;
+  font: var(--text-body);
+}
+.campo-invertido::placeholder {
+  color: rgba(255, 255, 255, 0.85);
+}
+.botao-scanner {
+  width: var(--h-field);
+  height: var(--h-field);
+  min-height: var(--h-field);
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radius-control);
+  background: rgba(255, 255, 255, 0.16);
+  color: var(--brand-on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 2 — área rolável, barra oculta */
+.mob-rolavel {
+  flex-grow: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  padding: var(--space-5) var(--space-6) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mob-rolavel::-webkit-scrollbar {
+  display: none;
+}
+
+.linha-catalogo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--divider);
+  width: 100%;
+  background: none;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  text-align: left;
+}
+.linha-catalogo:last-child {
+  border-bottom: none;
+}
+.linha-nome {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-grow: 1;
+  min-width: 0;
+}
+.linha-nome strong {
+  font: var(--text-body);
+  font-weight: 600;
+  color: var(--text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.linha-total {
+  min-width: 78px;
+  text-align: right;
+}
+
+/* Item do carrinho: duas linhas, não uma. Numa tela de 375px, nome + estepper +
+   total + remover numa linha só sobrava menos de 50px pro nome — "Espetinho de
+   carne" virava "Espet…". Nome ganha a linha inteira; controles vão embaixo. */
+.linha-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--divider);
+  width: 100%;
+}
+.linha-item:last-child {
+  border-bottom: none;
+}
+.linha-item-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.linha-item-nome {
+  font: var(--text-body);
+  font-weight: 600;
+  color: var(--text-strong);
+  /* Ainda pode ser um nome longo — quebra em duas linhas em vez de vazar ou
+     truncar; a linha de baixo tem espaço de sobra para acomodar. */
+  overflow-wrap: break-word;
+}
+.linha-item-baixo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.contador {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+.contador button {
+  width: 34px;
+  height: 34px;
+  min-height: 34px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-strong);
+  font-size: 17px;
+  line-height: 1;
+}
+.contador .valor {
+  min-width: 24px;
+  text-align: center;
+}
+
+.remover {
+  border: none;
+  background: none;
+  color: var(--text-faint);
+  font-size: 14px;
+  min-height: var(--h-chip);
+  min-width: 32px;
+  flex-shrink: 0;
+}
+
+/* 3 — rodapé de ação: onde vive o botão primário da tela */
+.mob-rodape {
+  flex-shrink: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.mob-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.display {
+  font: var(--text-display);
+  letter-spacing: var(--tracking-display);
+  color: var(--text-strong);
+}
+.subtitulo {
+  font: var(--text-subtitle);
+  color: var(--text-strong);
+  margin: 0;
+}
+
+/* Folha inferior (sheet) */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(22, 24, 29, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+}
+.sheet {
+  background: var(--surface);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  padding: 18px 20px 26px;
+  width: 100%;
+  max-width: 430px;
+  max-height: 92vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.alca {
+  width: 38px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border-strong);
+  margin: 0 auto var(--space-2);
+}
+.sheet-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fechar {
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  min-width: var(--h-chip);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.chips .chip:disabled {
+  opacity: 0.45;
+}
+
+.resumo-pagamento {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--divider);
+}
+.resumo-pagamento > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.resumo-pagamento > div:last-child {
+  text-align: right;
+}
+
+.lista-pagamentos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.linha-pagamento {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.linha-pagamento > span:first-child {
+  flex-grow: 1;
+}
+.valor-editavel {
+  width: 110px;
+  text-align: right;
+  font-weight: 600;
+}
+
+/* Câmera do leitor */
+.camera {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--text-strong);
+}
+.camera video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mira {
+  position: absolute;
+  inset: 18% 12%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 9999px rgba(22, 24, 29, 0.35);
+}
+
+.manual {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+.manual .campo {
+  flex-grow: 1;
+}
+.manual .botao {
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------- ações dentro de uma linha */
+/* Coluna de ações de tabela: some do fluxo de leitura e só ganha peso no hover
+   da linha. Ação destrutiva nunca é a primeira nem a mais visível. */
+.acoes-col {
+  text-align: right;
+  white-space: nowrap;
+  width: 1%;
+}
+.acao-linha {
+  /* Também serve para <a> (o PDF abre em aba nova): inline-flex para o link ter a
+     mesma caixa do botão, sem sublinhado. */
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text-muted);
+  font: var(--text-caption);
+  font-weight: 600;
+  cursor: pointer;
+  margin-left: var(--space-2);
+}
+.acao-linha:hover {
+  color: var(--text-strong);
+  border-color: var(--border-strong);
+}
+.acao-linha.perigo:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+/* Ação textual dentro de um formulário — "+ Nova categoria". Não é botão: não
+   compete com o botão primário da folha. */
+.link-acao {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  padding: var(--space-2) 0;
+  color: var(--brand-accent);
+  font: var(--text-body);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.linha-inline {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.linha-inline .campo {
+  flex-grow: 1;
+}
+.linha-inline .botao {
+  flex-shrink: 0;
+  height: var(--h-field);
+  padding: 0 var(--space-5);
+}
+
+/* Alternador de duas opções (saída/entrada). Cor semântica, nunca a da marca:
+   entrada é verde e saída é vermelha em todo cliente. */
+.alternador {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background: var(--divider);
+  border-radius: var(--radius-control);
+}
+.alternador-opcao {
+  flex: 1;
+  height: 38px;
+  border: none;
+  border-radius: calc(var(--radius-control) - 3px);
+  background: none;
+  color: var(--text-muted);
+  font: var(--text-body);
+  font-weight: 600;
+  cursor: pointer;
+}
+.alternador-opcao.ativo {
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(22, 24, 29, 0.08);
+}
+.alternador-opcao.ativo.despesa {
+  color: var(--danger);
+}
+.alternador-opcao.ativo.receita {
+  color: var(--success);
+}
+
+/* ------------------------------------------------------------- faixa "hoje" */
+/* A primeira coisa da tela de início. Usa a cor da marca porque é a faixa que
+   pertence à empresa — mesma regra do header colorido no mobile. Os números
+   dentro dela herdam `--brand-on-accent`, nunca um branco escrito à mão. */
+.faixa-hoje {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-6);
+  background: var(--brand-accent);
+  color: var(--brand-on-accent);
+  border-radius: var(--radius-card);
+  padding: var(--space-6) var(--space-7);
+  margin-bottom: var(--space-4);
+}
+.faixa-hoje .rotulo,
+.faixa-hoje .display,
+.faixa-hoje .valor {
+  color: var(--brand-on-accent);
+}
+.faixa-hoje .rotulo {
+  /* Sobre fundo colorido o rótulo precisa recuar sem sumir. */
+  opacity: 0.72;
+}
+.hoje-detalhes {
+  display: flex;
+  gap: var(--space-7);
+  text-align: right;
+}
+/* Entrada e saída aqui não usam verde e vermelho: sobre a cor da marca eles
+   perdem contraste e brigam com o fundo. O sinal vem do rótulo. */
+.faixa-hoje .valor.saida {
+  color: var(--brand-on-accent);
+  opacity: 0.88;
+}
+
+@media (max-width: 640px) {
+  .hoje-detalhes {
+    text-align: left;
+  }
+}
+
+/* ------------------------------------------------------------- quem me deve */
+.lista-devedores {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.devedor-card {
+  padding: 0;
+  overflow: hidden;
+}
+.devedor-cabecalho {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 15px 16px;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  min-height: var(--h-linha);
+}
+.devedor-cabecalho:hover {
+  background: var(--divider);
+}
+.devedor-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+/* A tabela de detalhe vive dentro do card, sem repetir a moldura. */
+.devedor-detalhe {
+  padding: 0 16px 15px;
+}
+.devedor-detalhe th:first-child,
+.devedor-detalhe td:first-child {
+  padding-left: 0;
+}
+
+/* --------------------------------------------------------- gráfico de tendência */
+/* Quatro painéis (um por métrica), cada um no seu próprio card — ver
+   docs/design-system.md > "Gráfico de tendência" pro porquê de não serem um só. */
+.grade-graficos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+}
+.mini-grafico .rotulo {
+  margin-bottom: var(--space-3);
+}
+
+.grafico-linha-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.grafico-linha-grade {
+  stroke: var(--divider);
+  stroke-width: 1;
+}
+.grafico-linha-zero {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+.grafico-linha-rotulo-y {
+  font-size: 9px;
+  font-family: var(--font-num);
+  fill: var(--text-muted);
+  text-anchor: end;
+  dominant-baseline: middle;
+}
+.grafico-linha-rotulo-x {
+  font-size: 9px;
+  font-family: var(--font-ui);
+  fill: var(--text-muted);
+  text-anchor: middle;
+}
+.grafico-linha-ponto {
+  opacity: 0.85;
+}
+.grafico-linha-ponto:hover {
+  opacity: 1;
+}

@@ -1,0 +1,91 @@
+/* Gestão+ — camada de tema
+ *
+ * REGRA: tudo neste arquivo é FIXO e vale para todos os clientes.
+ * Os quatro tokens de marca (--brand-*) são os únicos que mudam por empresa:
+ * não têm valor definitivo aqui — o valor abaixo é só o fallback do tema
+ * padrão, sobrescrito em runtime a partir de EmpresaConfig.
+ *
+ * Nunca escreva um hex direto num componente. Se falta um token, adicione aqui.
+ */
+
+:root {
+  /* ---- marca: injetado em runtime a partir de EmpresaConfig ---- */
+  --brand-accent: #0b7077;
+  --brand-accent-soft: #e3f0f0;
+  --brand-on-accent: #ffffff;
+
+  /* ---- neutros ---- */
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --border: #e3e5ea;
+  --border-strong: #d5d8e0;
+  --divider: #eef0f3;
+  --text-strong: #16181d;
+  --text: #3d424e;
+  --text-muted: #767d8c;
+  --text-faint: #9ba2af;
+  --text-disabled: #c3c8d2;
+
+  /* ---- semânticos: NUNCA herdam a cor da marca ---- */
+  --success: #1f7a4d;
+  --success-soft: #e6f2eb;
+  --danger: #b4372c;
+  --danger-soft: #fbeae8;
+  --warning: #9a6b16;
+  --warning-soft: #f6efdc;
+  --warning-ink: #6b5a1f;
+
+  /* ---- tipografia ---- */
+  --font-ui: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
+  /* Número não é código: mesma família da interface, com algarismo tabular
+     (ver docs/design-system.md > Tipografia > Número). Quem aplica é `.num`
+     em globals.css, que é quem liga o font-variant-numeric — trocar a família
+     aqui sem conferir os pesos no <link> do layout.tsx borra o número. */
+  --font-num: var(--font-ui);
+  /* Só para código: chave de assinatura, código de barras, id. */
+  --font-mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+
+  --text-display: 700 34px/1.15 var(--font-ui);
+  --text-title: 700 20px/1.25 var(--font-ui);
+  --text-subtitle: 600 15px/1.35 var(--font-ui);
+  --text-body: 500 13px/1.45 var(--font-ui);
+  --text-caption: 400 11px/1.5 var(--font-ui);
+  --text-label: 600 10px/1.4 var(--font-ui);
+  /* painel web (fase 4) */
+  --text-metric: 700 26px/1.2 var(--font-num);
+  --text-cell: 500 12px/1.45 var(--font-ui);
+
+  --tracking-display: -0.02em;
+  --tracking-title: -0.01em;
+  --tracking-label: 0.06em;
+
+  /* ---- espaçamento ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 10px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 20px;
+  --space-7: 24px;
+  --space-8: 32px;
+
+  /* ---- raios ---- */
+  --radius-control: 10px;
+  --radius-button: 11px;
+  --radius-card: 12px;
+  --radius-sheet: 18px;
+  --radius-pill: 999px;
+
+  /* ---- alturas: alvo de toque nunca abaixo de 44px ---- */
+  --h-chip: 44px;
+  --h-field: 44px;
+  --h-button: 50px;
+  --h-tabbar: 64px;
+  --h-linha: 44px;
+  --h-nav-item: 40px;
+
+  /* ---- painel web: largura e ponto de quebra ---- */
+  --w-sidebar: 240px;
+  --w-conteudo: 1120px;
+  --bp-painel: 900px;
+}

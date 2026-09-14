@@ -1,0 +1,12 @@
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Editores
+.vscode/
+.idea/
+
+# Build
+*.tsbuildinfo
+
+# backend/.gitignore e web/.gitignore cobrem .venv, node_modules, .next, .env etc.
