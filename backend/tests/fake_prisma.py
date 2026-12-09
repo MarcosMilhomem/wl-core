@@ -295,6 +295,8 @@ MODELOS = (
     "itempedido",
     "pagamento",
     "movimentoestoque",
+    "localestoque",
+    "saldolocal",
     "categoria",
     "lancamentofinanceiro",
     "documento",

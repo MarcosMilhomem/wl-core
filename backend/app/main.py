@@ -10,6 +10,7 @@ from app.modules.auth.router import router as auth_router
 from app.modules.catalogo.router import router as catalogo_router
 from app.modules.documentos.router import router as documentos_router
 from app.modules.financeiro.router import router as financeiro_router
+from app.modules.locais.router import router as locais_router
 from app.modules.plataforma.router import router as plataforma_router
 from app.modules.vendas.router import router as vendas_router
 from app.modules.whitelabel.router import router as whitelabel_router
@@ -36,6 +37,7 @@ def criar_app() -> FastAPI:
     app.include_router(auth_router)
     app.include_router(whitelabel_router)
     app.include_router(catalogo_router)
+    app.include_router(locais_router)
     app.include_router(vendas_router)
     app.include_router(financeiro_router)
     app.include_router(documentos_router)

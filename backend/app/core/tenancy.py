@@ -31,6 +31,9 @@ TENANT_SCOPED_MODELS: set[str] = {
     "itempedido",
     "pagamento",
     "movimentoestoque",
+    # módulo locais — saldo por depósito/loja/filial (ADR 0028)
+    "localestoque",
+    "saldolocal",
     # fase 1 — financeiro (o mínimo para a venda virar lançamento; regras na fase 2)
     "categoria",
     "lancamentofinanceiro",
